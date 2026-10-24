@@ -1,43 +1,39 @@
-import { Component, OnInit, Input, ElementRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
 
 import { NgxLoadingSpinnerService } from './ngx-loading-spinner.service';
-
 
 @Component({
   selector: 'ngx-loading-spinner',
   templateUrl: './ngx-loading-spinner.component.html',
-  styleUrls: ['./ngx-loading-spinner.component.css']
+  styleUrl: './ngx-loading-spinner.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    role: 'status',
+    'aria-live': 'polite',
+    '[class.on]': 'visible()',
+    '[attr.aria-hidden]': '!visible()',
+    '[inert]': '!visible()',
+    '[style.z-index]': 'zIndex()',
+  },
 })
-export class NgxLoadingSpinnerComponent implements OnInit {
+export class NgxLoadingSpinnerComponent {
+  readonly #service = inject(NgxLoadingSpinnerService);
 
-  @Input() set timeout(v: number) {
-    this.service.timeout = v;
-  }
+  readonly threshold = input<number>();
+  readonly timeout = input<number>();
+  readonly zIndex = input(100);
+  readonly loadingText = input<string>();
 
-  @Input() set threshold(v: number) {
-    this.service.threshold = v;
-  }
+  protected readonly visible = this.#service.visible;
 
-  @Input() zIndex: number = 100;
-
-  @Input() loadingText ?: string;
-
-  @Input() template ?: string;
-
-  visible: boolean = false;
-
-  constructor(
-    private service: NgxLoadingSpinnerService
-  ) { }
-
-  ngOnInit() {
-    this.subscribeToService();
-  }
-
-  private subscribeToService() {
-    this.service.visibleSubject.subscribe(spinnerVisible => {
-      this.visible = spinnerVisible;
+  constructor() {
+    effect(() => {
+      const threshold = this.threshold();
+      if (threshold !== undefined) this.#service.threshold = threshold;
+    });
+    effect(() => {
+      const timeout = this.timeout();
+      if (timeout !== undefined) this.#service.timeout = timeout;
     });
   }
-
 }

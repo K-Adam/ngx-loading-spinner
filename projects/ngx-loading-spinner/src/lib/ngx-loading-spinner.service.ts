@@ -1,113 +1,84 @@
-import { Injectable } from '@angular/core';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 
-import { Subject, BehaviorSubject, Observable, of, defer, race, timer } from 'rxjs';
-import { debounce, tap, map, take, switchMap } from 'rxjs/operators';
-
-enum SpinnerActionType { Show, Hide, None };
-class SpinnerAction {
-  type: SpinnerActionType;
-  immediate: boolean;
-}
-
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class NgxLoadingSpinnerService {
+  readonly #visible = signal(false);
+  readonly visible = this.#visible.asReadonly();
 
-  public visibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
-
-  private delayedSubject = new Subject<SpinnerActionType>();
-  private immediateSubject = new Subject<SpinnerActionType>();
-
-  private actionRequested: SpinnerActionType = SpinnerActionType.None;
-  private actionExecuted: SpinnerActionType = SpinnerActionType.None;
-
-  private _timeout: number = 10000;
-  set timeout(timeout: number) {
-    this._timeout = timeout;
-    this.patchShow();
-  }
-
-  private _threshold: number = 500;
-  set threshold(threshold: number) {
-    this._threshold = threshold;
-    this.patchShow();
-  }
+  #threshold = 500;
+  #timeout = 10000;
+  #count = 0;
+  // Bumped on reset, so release functions from before it become no-ops.
+  #epoch = 0;
+  #thresholdTimer?: ReturnType<typeof setTimeout>;
+  #timeoutTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    this.raceSubject();
+    inject(DestroyRef).onDestroy(() => this.#reset());
   }
 
-  private raceSubject() {
-    let delayedSubject = this.delayedSubject.pipe(map(t => ({ type: t, immediate: false } as SpinnerAction)));
-    let immediateSubject = this.immediateSubject.pipe(map(t => ({ type: t, immediate: true } as SpinnerAction)));
-
-    let thresholdObserver = race(
-      delayedSubject.pipe(debounce(() => timer(this._threshold))),
-      immediateSubject
-    ).pipe(
-      take(1),
-      tap((action: SpinnerAction) => {
-        this.updatePublicState(action.type);
-      }),
-      map((action: SpinnerAction): SpinnerAction => {
-        if (action.type == SpinnerActionType.Show) {
-          return { type: SpinnerActionType.Hide, immediate: false } as SpinnerAction;
-        } else {
-          return action;
-        }
-      })
-    );
-
-    let timeoutObserver = race(
-      thresholdObserver.pipe(
-        switchMap((action: SpinnerAction): Observable<SpinnerAction> => (action.immediate ? of(action) : timer(this._timeout).pipe(map(_ => action))))
-      ),
-      immediateSubject
-    ).pipe(take(1));
-
-    timeoutObserver.subscribe((action: SpinnerAction) => {
-      this.updatePublicState(action.type);
-    },
-      error => console.error(error),
-      () => this.raceSubject()
-    );
+  get threshold(): number {
+    return this.#threshold;
+  }
+  set threshold(ms: number) {
+    if (!isValidDelay(ms)) return;
+    this.#threshold = ms;
+    if (this.#thresholdTimer !== undefined) this.#startThreshold();
   }
 
-  show() {
-    this.actionRequested = SpinnerActionType.Show;
-    this.immediateSubject.next(SpinnerActionType.None);
-    this.delayedSubject.next(SpinnerActionType.Show);
+  get timeout(): number {
+    return this.#timeout;
+  }
+  set timeout(ms: number) {
+    if (!isValidDelay(ms)) return;
+    this.#timeout = ms;
+    if (this.#timeoutTimer !== undefined) this.#startTimeout();
   }
 
-  hide() {
-    this.actionRequested = SpinnerActionType.Hide;
-    this.immediateSubject.next(SpinnerActionType.Hide);
+  /** Returns an idempotent release function, ignored once a timeout has hidden the spinner. */
+  show(): () => void {
+    this.#count++;
+    if (this.#visible()) this.#startTimeout();
+    else if (this.#thresholdTimer === undefined) this.#startThreshold();
+
+    const epoch = this.#epoch;
+    let released = false;
+    return () => {
+      if (released || epoch !== this.#epoch) return;
+      released = true;
+      this.hide();
+    };
   }
 
-  //
-  private patchShow() {
-    if(this.actionRequested == SpinnerActionType.Show) {
-      if(this.actionExecuted == SpinnerActionType.Show) {
-
-      } else {
-        this.immediateSubject.next(SpinnerActionType.None);
-        this.delayedSubject.next(SpinnerActionType.Show);
-      }
-    }
+  /** Prefer the release function: a late `hide()` after a timeout releases a newer `show()`. */
+  hide(): void {
+    if (this.#count > 0 && --this.#count === 0) this.#reset();
   }
 
-  private updatePublicState(type: SpinnerActionType) {
-    switch (type) {
-      case SpinnerActionType.Show:
-        this.actionExecuted = type;
-        this.visibleSubject.next(true);
-        break;
-      case SpinnerActionType.Hide:
-        this.actionExecuted = type;
-        this.visibleSubject.next(false);
-        break;
-    }
+  #startThreshold(): void {
+    clearTimeout(this.#thresholdTimer);
+    this.#thresholdTimer = setTimeout(() => {
+      this.#thresholdTimer = undefined;
+      this.#visible.set(true);
+      this.#startTimeout();
+    }, this.#threshold);
   }
 
+  #startTimeout(): void {
+    clearTimeout(this.#timeoutTimer);
+    this.#timeoutTimer = setTimeout(() => this.#reset(), this.#timeout);
+  }
+
+  #reset(): void {
+    clearTimeout(this.#thresholdTimer);
+    clearTimeout(this.#timeoutTimer);
+    this.#thresholdTimer = this.#timeoutTimer = undefined;
+    this.#count = 0;
+    this.#epoch++;
+    this.#visible.set(false);
+  }
+}
+
+function isValidDelay(ms: number): boolean {
+  return Number.isFinite(ms) && ms >= 0;
 }

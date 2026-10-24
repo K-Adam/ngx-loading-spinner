@@ -1,6 +1,7 @@
 {
   "name": "@k-adam/ngx-loading-spinner",
-  "version": "1.10.0",
+  "version": "2.0.0",
+  "description": "Lightweight full-screen loading spinner for Angular, controlled with show() and hide().",
   "repository": {
     "type": "git",
     "url": "https://github.com/K-Adam/ngx-loading-spinner"
@@ -9,15 +10,13 @@
     "name": "Adam Kecskes",
     "email": "kecskes.adam@outlook.com"
   },
-  "keywords": [
-    "angular", "spinner", "loader"
-  ],
+  "keywords": ["angular", "spinner", "loader"],
   "license": "MIT",
   "peerDependencies": {
-    "@angular/common": "^10.0.2",
-    "@angular/core": "^10.0.2"
-  },
+    "@angular/core": "^22.0.0"
+  },
   "dependencies": {
-    "tslib": "^2.0.0"
-  }
+    "tslib": "^2.3.0"
+  },
+  "sideEffects": false
 }

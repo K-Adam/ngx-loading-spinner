@@ -1,0 +1,48 @@
+<main>
+  <h1>Spinner demo</h1>
+
+  <fieldset>
+    <legend>Settings</legend>
+    <label>
+      Timeout (ms) — auto-hide after this time
+      <input type="number" [value]="timeout()" (input)="timeout.set($any($event.target).valueAsNumber)" />
+    </label>
+    <label>
+      Threshold (ms) — only show if loading takes longer
+      <input type="number" [value]="threshold()" (input)="threshold.set($any($event.target).valueAsNumber)" />
+    </label>
+    <label>
+      z-index
+      <input type="number" [value]="zIndex()" (input)="zIndex.set($any($event.target).valueAsNumber)" />
+    </label>
+    <label>
+      Loading text
+      <input type="text" [value]="loadingText()" (input)="loadingText.set($any($event.target).value)" />
+    </label>
+    <label class="inline">
+      <input type="checkbox" [checked]="custom()" (change)="custom.set($any($event.target).checked)" />
+      Custom projected content
+    </label>
+    <label>
+      Load duration (ms)
+      <input type="number" [value]="duration()" (input)="duration.set($any($event.target).valueAsNumber)" />
+    </label>
+  </fieldset>
+
+  <p>
+    <button (click)="load()">Load for {{ duration() }} ms</button>
+    <button (click)="load(3)">3 concurrent loads (staggered)</button>
+    <span>Visible: {{ spinner.visible() }}</span>
+  </p>
+
+  <div class="box" style="z-index: 50; background: #f44">z-index: 50</div>
+  <div class="box" style="z-index: 150; background: #4c4">z-index: 150</div>
+</main>
+
+@if (custom()) {
+  <ngx-loading-spinner [timeout]="timeout()" [threshold]="threshold()" [zIndex]="zIndex()" [loadingText]="loadingText()">
+    <strong class="custom">This is a <em>custom</em> spinner</strong>
+  </ngx-loading-spinner>
+} @else {
+  <ngx-loading-spinner [timeout]="timeout()" [threshold]="threshold()" [zIndex]="zIndex()" [loadingText]="loadingText()" />
+}
