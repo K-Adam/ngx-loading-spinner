@@ -10,10 +10,10 @@ A demo app lives in [`projects/spinner-test`](projects/spinner-test) (`npm start
 npm install @k-adam/ngx-loading-spinner
 ```
 
-| Angular | Package version |
-|--|--|
-| 22+ | 2.x |
-| 8 – 10 | 1.x (`npm install @k-adam/ngx-loading-spinner@1`) |
+| Angular | Package version                                   |
+| ------- | ------------------------------------------------- |
+| 22+     | 2.x                                               |
+| 8 – 10  | 1.x (`npm install @k-adam/ngx-loading-spinner@1`) |
 
 ## Setup
 
@@ -66,12 +66,12 @@ export class UsersPage {
 
 All inputs are optional.
 
-| Name | Type | Default | Description |
-|--|--|--|--|
-| threshold | number | 500 ms | Delay before the spinner appears |
-| timeout | number | 10000 ms | Visible spinner is hidden automatically after this time |
-| zIndex | number | 100 | `z-index` of the overlay |
-| loadingText | string | | Text displayed under the spinner |
+| Name        | Type   | Default  | Description                                             |
+| ----------- | ------ | -------- | ------------------------------------------------------- |
+| threshold   | number | 500 ms   | Delay before the spinner appears                        |
+| timeout     | number | 10000 ms | Visible spinner is hidden automatically after this time |
+| zIndex      | number | 100      | `z-index` of the overlay                                |
+| loadingText | string |          | Text displayed under the spinner                        |
 
 `threshold` and `timeout` can also be set directly on the service.
 

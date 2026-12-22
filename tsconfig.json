@@ -6,9 +6,7 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@k-adam/ngx-loading-spinner": [
-        "./projects/ngx-loading-spinner/src/public-api.ts"
-      ]
+      "@k-adam/ngx-loading-spinner": ["./projects/ngx-loading-spinner/src/public-api.ts"]
     },
     "skipLibCheck": true,
     "isolatedModules": true,

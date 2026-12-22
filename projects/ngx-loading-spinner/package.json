@@ -10,7 +10,11 @@
     "name": "Adam Kecskes",
     "email": "kecskes.adam@outlook.com"
   },
-  "keywords": ["angular", "spinner", "loader"],
+  "keywords": [
+    "angular",
+    "spinner",
+    "loader"
+  ],
   "license": "MIT",
   "peerDependencies": {
     "@angular/core": "^22.0.0"
