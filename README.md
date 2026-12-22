@@ -101,6 +101,7 @@ Any projected content replaces the default spinner animation:
 ```
 npm start      # demo app
 npm test       # unit tests (Vitest)
+npm run lint   # ESLint and Prettier
 npm run build  # library package in dist/ngx-loading-spinner
 ```
 

@@ -5,7 +5,8 @@
     "ng": "ng",
     "start": "ng serve spinner-test",
     "build": "ng build ngx-loading-spinner && node -e \"for (const f of ['README.md', 'LICENSE']) require('fs').copyFileSync(f, 'dist/ngx-loading-spinner/' + f)\"",
-    "test": "ng test ngx-loading-spinner"
+    "test": "ng test ngx-loading-spinner",
+    "lint": "eslint . && prettier --check ."
   },
   "private": true,
   "packageManager": "npm@11.13.0",
@@ -30,10 +31,13 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.17.0",
     "jsdom": "^31.3.0",
     "ng-packagr": "^22.3.0",
     "prettier": "^3.10.3",
     "typescript": "~6.0.2",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
   }
 }
