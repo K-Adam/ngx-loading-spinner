@@ -1,3 +1,4 @@
+import { effect, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { NgxLoadingSpinnerService } from './ngx-loading-spinner.service';
@@ -99,6 +100,20 @@ describe('NgxLoadingSpinnerService', () => {
     service.timeout = 60000;
     vi.advanceTimersByTime(59999);
     expect(service.visible()).toBe(true);
+  });
+
+  it('does not make a calling effect depend on visibility', () => {
+    const loading = signal(true);
+    TestBed.runInInjectionContext(() =>
+      effect(() => (loading() ? service.show() : service.hide())),
+    );
+    TestBed.tick();
+    vi.advanceTimersByTime(500);
+    expect(service.visible()).toBe(true);
+    TestBed.tick();
+    loading.set(false);
+    TestBed.tick();
+    expect(service.visible()).toBe(false);
   });
 
   it('ignores invalid delays', () => {

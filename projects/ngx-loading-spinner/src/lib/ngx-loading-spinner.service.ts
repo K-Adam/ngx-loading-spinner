@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, inject, signal, untracked } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class NgxLoadingSpinnerService {
@@ -38,7 +38,7 @@ export class NgxLoadingSpinnerService {
   /** Returns an idempotent release function, ignored once a timeout has hidden the spinner. */
   show(): () => void {
     this.#count++;
-    if (this.#visible()) this.#startTimeout();
+    if (untracked(this.#visible)) this.#startTimeout();
     else if (this.#thresholdTimer === undefined) this.#startThreshold();
 
     const epoch = this.#epoch;
